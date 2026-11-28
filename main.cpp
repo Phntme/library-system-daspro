@@ -36,7 +36,7 @@ int main() {
         cout << "1. Login" << endl;
         cout << "2. Buat Akun Baru" << endl;
         cout << "Pilihan: ";
-        cin >> pilihanAwal;
+        if (!(cin >> pilihanAwal)) return 0; // hentikan jika input rusak / EOF
         cout << endl;
 
         if (pilihanAwal == 1) {
@@ -51,6 +51,12 @@ int main() {
                     indexUser = i;
                     break;
                 }
+            }
+            if (!statusLogin) {
+                cout << endl;
+                cout << "Login gagal! Username \"" << inputUsername << "\" tidak ditemukan." << endl;
+                cout << "Periksa lagi penulisannya (huruf besar/kecil berpengaruh) atau buat akun baru." << endl;
+                cout << endl;
             }
         } else if (pilihanAwal == 2) {
             string akunBaru;
@@ -107,6 +113,9 @@ int main() {
     vector<int> stockBuku = {20, 32, 61, 25};
     vector<bool> statusBuku = {false,false,false,false}; // status pinjaman buku, false = buku tersedia
 
+    // nomor menu "Keluar" berbeda untuk admin dan user biasa
+    int menuKeluar = admin[indexUser] ? 6 : 5;
+
     do
     {
         // daftar menu
@@ -114,21 +123,14 @@ int main() {
         cout << "1. Daftar Buku" << endl;
         cout << "2. Pinjam Buku" << endl;
         cout << "3. Kembalikan Buku" << endl;
+        cout << "4. Cari Buku" << endl;
 
         if (admin[indexUser]) {
-            cout << "4. Manajemen Stok Buku (Khusus Admin)" << endl;
-            cout << "5. Keluar" << endl;
-            cout << "Pilihan Anda: ";
-            cin >> pilihanUser;
-
-            if (pilihanUser == 5) {
-                pilihanUser = 99;
-            }
-        } else {
-            cout << "4. Keluar" << endl;
-            cout << "Pilihan Anda: ";
-            cin >> pilihanUser;
+            cout << "5. Manajemen Stok Buku (Khusus Admin)" << endl;
         }
+        cout << menuKeluar << ". Keluar" << endl;
+        cout << "Pilihan Anda: ";
+        if (!(cin >> pilihanUser)) break; // hentikan jika input rusak / EOF
 
         cout << endl;
 
@@ -265,7 +267,36 @@ int main() {
             }
             cout << " " << endl;
 
-        } else if (pilihanUser == 4 && admin[indexUser]) {
+        } else if (pilihanUser == 4) {
+            // cari buku berdasarkan judul
+            string kataKunci;
+
+            cout << "============" << endl;
+            cout << "CARI BUKU" << endl;
+            cout << "============" << endl;
+            cout << "Masukkan judul buku (boleh sebagian): ";
+            getline(cin >> ws, kataKunci); // ws membuang sisa newline/spasi di awal
+
+            string kunciKecil = keHurufKecil(kataKunci);
+            int jumlahDitemukan = 0;
+
+            cout << endl;
+            for (int i = 0; i < daftarBuku.size(); i++) {
+                if (keHurufKecil(daftarBuku[i]).find(kunciKecil) != string::npos) {
+                    jumlahDitemukan++;
+                    cout << i + 1 << ". " << daftarBuku[i] << " (Stok: " << stockBuku[i] << ")"
+                         << (statusBuku[i] ? " [TIDAK TERSEDIA]" : " [TERSEDIA]") << endl;
+                }
+            }
+
+            if (jumlahDitemukan == 0) {
+                cout << "Buku dengan judul \"" << kataKunci << "\" tidak ditemukan!" << endl;
+            } else {
+                cout << "Ditemukan " << jumlahDitemukan << " buku." << endl;
+            }
+            cout << endl;
+
+        } else if (pilihanUser == 5 && admin[indexUser]) {
             int pilihanAdmin, targetBuku, tambahanStok;
             cout << "=========================" << endl;
             cout << "MANAJEMEN STOK BUKU (ADMIN)" << endl;
@@ -290,10 +321,9 @@ int main() {
                 cout << "Pilihan buku tidak valid!" << endl;
             }
             cout << endl;
-            pilihanUser = 0;
         }
 
-    } while (pilihanUser != 4 && pilihanUser != 99);
+    } while (pilihanUser != menuKeluar);
     
 
     return 0;
