@@ -8,6 +8,7 @@ using namespace std;
 struct Peminjaman {
     string nama;
     string buku;
+    int jumlah; 
     int tanggal;
     int bulan;
     int tahun;
@@ -25,6 +26,7 @@ string keHurufKecil(string s) {
 int main() {
     
     vector<string> username = {"Zain", "Budi"}; 
+    vector<string> password = {"zain123", "budi123"};
     vector<bool> admin = {true, false};
     
     bool statusLogin = false;
@@ -40,13 +42,15 @@ int main() {
         cout << endl;
 
         if (pilihanAwal == 1) {
-            string inputUsername;
+            string inputUsername, inputPassword;
             cout << "=== MENU LOGIN ===" << endl;
             cout << "Masukkan Username: ";
             cin >> inputUsername;
+            cout << "Masukkan Password: ";
+            cin >> inputPassword;
 
             for (int i = 0; i < username.size(); i++) {
-                if (username[i] == inputUsername) {
+                if (username[i] == inputUsername && password[i] == inputPassword) {
                     statusLogin = true;
                     indexUser = i;
                     break;
@@ -54,12 +58,12 @@ int main() {
             }
             if (!statusLogin) {
                 cout << endl;
-                cout << "Login gagal! Username \"" << inputUsername << "\" tidak ditemukan." << endl;
+                cout << "Login gagal! Username atau password salah." << endl;
                 cout << "Periksa lagi penulisannya (huruf besar/kecil berpengaruh) atau buat akun baru." << endl;
                 cout << endl;
             }
         } else if (pilihanAwal == 2) {
-            string akunBaru;
+            string akunBaru, passwordBaru;
             int tipeAkun;
             cout << "=== BUAT AKUN BARU ===" << endl;
             cout << "Masukkan Username baru: ";
@@ -76,6 +80,9 @@ int main() {
             if (sudahAda) {
                 cout << "Gagal membuat akun! Username " << akunBaru << " sudah terdaftar." << endl;
             } else {
+                cout << "Masukkan Password baru: ";
+                cin >> passwordBaru;
+
                 cout << "Pilih Tipe Akun:" << endl;
                 cout << "1. User Biasa" << endl;
                 cout << "2. Admin" << endl;
@@ -83,6 +90,7 @@ int main() {
                 cin >> tipeAkun;
 
                 username.push_back(akunBaru);
+                password.push_back(passwordBaru); 
                 if (tipeAkun == 2) {
                     admin.push_back(true);
                 } else {
@@ -153,7 +161,7 @@ int main() {
 
         } else if (pilihanUser == 2) {
             // pilihan 2
-            int nomorMeminjam;
+            int nomorMeminjam, jumlahPinjam;
             cout << "============" << endl;
             cout << "PINJAM BUKU" << endl;
             cout << "============" << endl;
@@ -169,103 +177,126 @@ int main() {
 
             if (nomorMeminjam < 1 || nomorMeminjam > daftarBuku.size()) {
                 cout << "Pilihan buku tidak valid!" << endl;
-            } else if (stockBuku[nomorMeminjam - 1] <= 0 || statusBuku[nomorMeminjam - 1] == true)
-            {
+            } else if (stockBuku[nomorMeminjam - 1] <= 0 || statusBuku[nomorMeminjam - 1] == true) {
                 cout << "Maaf, stok buku habis atau tidak tersedia!" << endl;
             } else {
-                cout << "Masukkan tanggal peminjaman: ";
-                cin >> tanggalPinjam;
-                cout << "Masukkan bulan peminjaman: ";
-                cin >> bulanPinjam;
-                cout << "Masukkan tahun peminjaman: ";
-                cin >> tahunPinjam;
+                cout << "Masukkan jumlah buku yang dipinjam: ";
+                cin >> jumlahPinjam;
 
-                totalPinjam = ((tahunPinjam - 1) * 365) + tanggalPinjam;
-                for (int i = 0; i < bulanPinjam - 1; i++) {
-                     totalPinjam += tanggal[i];
-                }         
-                
-                daftarPeminjam.push_back( {
-                    namaPeminjam,
-                    daftarBuku[nomorMeminjam - 1],
-                    tanggalPinjam,
-                    bulanPinjam,
-                    tahunPinjam,
-                    totalPinjam,
-                    false
-                });
-                
-                stockBuku[nomorMeminjam - 1]--;
-                if (stockBuku[nomorMeminjam - 1] == 0) {
-                    statusBuku[nomorMeminjam - 1] = true;
+                if (jumlahPinjam <= 0) {
+                    cout << "Jumlah pinjam harus lebih dari 0!" << endl;
+                } else if (jumlahPinjam > stockBuku[nomorMeminjam - 1]) {
+                    cout << "Peminjaman gagal! Stok " << daftarBuku[nomorMeminjam - 1]
+                        << " hanya tersisa " << stockBuku[nomorMeminjam - 1]
+                        << ", sedangkan kamu meminta " << jumlahPinjam << "." << endl;
+                } else {
+                    cout << "Masukkan tanggal peminjaman: ";
+                    cin >> tanggalPinjam;
+                    cout << "Masukkan bulan peminjaman: ";
+                    cin >> bulanPinjam;
+                    cout << "Masukkan tahun peminjaman: ";
+                    cin >> tahunPinjam;
+
+                    totalPinjam = ((tahunPinjam - 1) * 365) + tanggalPinjam;
+                    for (int i = 0; i < bulanPinjam - 1; i++) {
+                        totalPinjam += tanggal[i];
+                    }
+
+                    daftarPeminjam.push_back({
+                        namaPeminjam,
+                        daftarBuku[nomorMeminjam - 1],
+                        jumlahPinjam,
+                        tanggalPinjam,
+                        bulanPinjam,
+                        tahunPinjam,
+                        totalPinjam,
+                        false
+                    });
+
+                    stockBuku[nomorMeminjam - 1] -= jumlahPinjam;
+                    if (stockBuku[nomorMeminjam - 1] == 0) {
+                        statusBuku[nomorMeminjam - 1] = true;
+                    }
+
+                    cout << "Kamu berhasil meminjam " << jumlahPinjam << " buku ["
+                        << daftarBuku[nomorMeminjam - 1] << "]!" << endl;
+                    cout << "Maksimal pengembalian buku 7 hari dari hari peminjaman :)" << endl;
                 }
-                
-                cout << "Kamu berhasil meminjam buku [" << daftarBuku[nomorMeminjam - 1] << "]!" << endl;
-                cout << "Maksimal pengembalian buku 7 hari dari hari peminjaman :)" << endl;
             }
             cout << endl;
 
         } else if (pilihanUser == 3) {
-            // kembalikan buku
-            string namaCari;
+        // kembalikan buku
+        string namaCari;
 
-            cout << "=================" << endl;
-            cout << "PENGEMBALIAN BUKU" << endl;
-            cout << "=================" << endl;
-            cout << endl;
+        cout << "=================" << endl;
+        cout << "PENGEMBALIAN BUKU" << endl;
+        cout << "=================" << endl;
+        cout << endl;
 
-            cout << "Masukkan nama peminjam: ";
-            cin >> namaCari;
-            bool ditemukan = false;
+        cout << "Masukkan nama peminjam: ";
+        cin >> namaCari;
+        bool ditemukan = false;
 
-            for (int i = 0; i < daftarPeminjam.size(); i++) {
-                if (daftarPeminjam[i].nama == namaCari && daftarPeminjam[i].sudahKembali == false) {
-                    ditemukan = true;
-                    cout << "Buku yang dipinjam: " << daftarPeminjam[i].buku << endl;
+        for (int i = 0; i < daftarPeminjam.size(); i++) {
+            if (daftarPeminjam[i].nama == namaCari && daftarPeminjam[i].sudahKembali == false) {
+                ditemukan = true;
+                cout << i + 1 << ". " << daftarPeminjam[i].buku
+                    << " (" << daftarPeminjam[i].jumlah << " buah)" << endl;
+            }
+        }
 
-                    cout << "Masukkan tanggal pengembalian: ";
-                    cin >> tanggalKemb;
-                    cout << "Masukkan bulan pengembalian: ";
-                    cin >> bulanKemb;
-                    cout << "Masukkan tahun pengembalian: ";
-                    cin >> tahunKemb;
-    
-                    totalKemb = ((tahunKemb - 1) * 365) + tanggalKemb;
-                    for (int j = 0; j < bulanKemb - 1; j++) {
-                        totalKemb += tanggal[j];
+        if (!ditemukan) {
+            cout << "Data peminjam tidak ditemukan!" << endl;
+        } else {
+            int pilihKembali;
+            cout << "Pilih nomor buku yang ingin dikembalikan: ";
+            cin >> pilihKembali;
+            int i = pilihKembali - 1;
+
+            if (i < 0 || i >= daftarPeminjam.size() || daftarPeminjam[i].nama != namaCari || daftarPeminjam[i].sudahKembali) {
+                cout << "Pilihan tidak valid!" << endl;
+            } else {
+                cout << "Buku yang dikembalikan: " << daftarPeminjam[i].buku << endl;
+
+                cout << "Masukkan tanggal pengembalian: ";
+                cin >> tanggalKemb;
+                cout << "Masukkan bulan pengembalian: ";
+                cin >> bulanKemb;
+                cout << "Masukkan tahun pengembalian: ";
+                cin >> tahunKemb;
+
+                totalKemb = ((tahunKemb - 1) * 365) + tanggalKemb;
+                for (int j = 0; j < bulanKemb - 1; j++) {
+                    totalKemb += tanggal[j];
+                }
+                int lamaPinjam = totalKemb - daftarPeminjam[i].totalPinjam;
+                int terlambat = lamaPinjam - 7;
+                if (terlambat < 0) {
+                    terlambat = 0;
+                }
+                int denda = terlambat * 2000;
+                cout << "Lama peminjaman: " << lamaPinjam << " hari" << endl;
+
+                if (terlambat > 0) {
+                    cout << "Anda terlambat selama " << terlambat << " hari" << endl;
+                    cout << "Denda yang harus dibayar: Rp." << denda << endl;
+                } else {
+                    cout << "Terimakasih sudah mengembalikan buku tepat waktu ;)" << endl;
+                }
+
+                daftarPeminjam[i].sudahKembali = true;
+
+                for (int j = 0; j < daftarBuku.size(); j++) {
+                    if (daftarBuku[j] == daftarPeminjam[i].buku) {
+                        stockBuku[j] += daftarPeminjam[i].jumlah;
+                        statusBuku[j] = false;
+                        break;
                     }
-                    int lamaPinjam = totalKemb - daftarPeminjam[i].totalPinjam;
-                    int terlambat = lamaPinjam - 7;
-                    if (terlambat < 0) {
-                        terlambat = 0;
-                    }
-                    int denda = terlambat * 2000;
-                    cout << "Lama peminjaman: " << lamaPinjam << " hari" << endl;
-
-                    if (terlambat > 0) {
-                        cout << "Anda terlambat selama " << terlambat << " hari" << endl;
-                        cout << "Denda yang harus dibayar: Rp." << denda << endl;
-                    } else {
-                        cout << "Terimakasih sudah mengembalikan buku tepat waktu ;)" << endl;
-                    }
-                    
-                    daftarPeminjam[i].sudahKembali = true;
-                    
-                    for (int j = 0; j < daftarBuku.size(); j++) {
-                        if (daftarBuku[j] == daftarPeminjam[i].buku) {
-                            stockBuku[j]++;
-                            statusBuku[j] = false;
-                            break;
-                        }
-                    }
-                    break;
                 }
             }
-
-            if (!ditemukan) {
-                cout << "Data peminjam tidak ditemukan!" << endl;
-            }
-            cout << " " << endl;
+        }
+        cout << " " << endl;
 
         } else if (pilihanUser == 4) {
             // cari buku berdasarkan judul
@@ -310,13 +341,15 @@ int main() {
             if (targetBuku >= 1 && targetBuku <= daftarBuku.size()) {
                 cout << "Masukkan jumlah penambahan stok: ";
                 cin >> tambahanStok;
-                stockBuku[targetBuku - 1] += tambahanStok;
-                
-                if (stockBuku[targetBuku - 1] > 0) {
+
+                if (tambahanStok <= 0) {
+                    cout << "Jumlah penambahan harus lebih dari 0!" << endl;
+                } else {
+                    stockBuku[targetBuku - 1] += tambahanStok;
                     statusBuku[targetBuku - 1] = false;
+                    cout << "Stok buku " << daftarBuku[targetBuku - 1]
+                        << " berhasil diperbarui menjadi: " << stockBuku[targetBuku - 1] << endl;
                 }
-                
-                cout << "Stok buku " << daftarBuku[targetBuku - 1] << " berhasil diperbarui menjadi: " << stockBuku[targetBuku - 1] << endl;
             } else {
                 cout << "Pilihan buku tidak valid!" << endl;
             }
